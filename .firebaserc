@@ -1,0 +1,15 @@
+{
+  "projects": {
+    "default": "smart-business-managemen-ae21d"
+  },
+  "targets": {
+    "smart-business-managemen-ae21d": {
+      "hosting": {
+        "production": [
+          "smartbm"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
