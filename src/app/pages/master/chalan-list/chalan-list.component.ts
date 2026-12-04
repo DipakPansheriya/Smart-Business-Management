@@ -517,7 +517,7 @@ export class ChalanListComponent implements OnInit {
       }
 
       // Center Company Information
-      // BEST LABEL HUB
+      // Smart Business Management
       doc.setTextColor(themeColor[0], themeColor[1], themeColor[2]);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(22);
