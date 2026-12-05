@@ -33,8 +33,8 @@ export class SubscriptionsComponent implements OnInit {
 
   getSubscriptions() {
     this.firestore.collection('CompanyList').valueChanges({ idField: 'id' }).subscribe((docs: any[]) => {
-      // Filter out admin/owner users and only keep client company accounts
-      this.userList = docs.filter(doc => doc.email && doc.role !== 'owner' && doc.role !== 'admin' && !doc.isAdmin);
+      // Filter out admin/owner users and soft-deleted accounts; only keep active client company accounts
+      this.userList = docs.filter(doc => doc.isDeleted !== true && doc.email && doc.role !== 'owner' && doc.role !== 'admin' && !doc.isAdmin);
       this.dataSource.data = this.userList;
       this.dataSource.paginator = this.paginator;
 
@@ -42,7 +42,9 @@ export class SubscriptionsComponent implements OnInit {
     });
 
     this.firestore.collection('subscriptionPayments').valueChanges().subscribe((payments: any[]) => {
-      this.totalRevenueCollected = payments.reduce((acc, curr) => acc + (Number(curr.paymentAmount) || 0), 0);
+      this.totalRevenueCollected = payments
+        .filter(p => p.isDeleted !== true)
+        .reduce((acc, curr) => acc + (Number(curr.paymentAmount) || 0), 0);
     });
   }
 

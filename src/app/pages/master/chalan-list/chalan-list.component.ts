@@ -212,8 +212,9 @@ export class ChalanListComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.event === 'Delete') {
-        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'ChalanList');
-        this.getChalanData()
+        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'ChalanList').then(() => {
+          this.getChalanData();
+        });
       }
     })
   }

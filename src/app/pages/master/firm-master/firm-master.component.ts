@@ -57,6 +57,7 @@ export class FirmMasterComponent {
         this.firmList = [];
         this.dataSource = new MatTableDataSource(this.firmList);
       }
+      this.dataSource.paginator = this.paginator;
     }).catch((error) => {
       console.error('Error fetching firms:', error);
     });
@@ -68,21 +69,24 @@ export class FirmMasterComponent {
     });
 
     dialogRef.afterClosed().subscribe((result) => {
-      if (result.event === 'Add') {
-        this.firebaseCollectionService.addDocument('CompanyList', result.data, 'FirmList');
-        this.getFirmData()
+      if (result?.event === 'Add') {
+        this.firebaseCollectionService.addDocument('CompanyList', result.data, 'FirmList').then(() => {
+          this.getFirmData();
+        });
       }
-      if (result.event === 'Edit') {
+      if (result?.event === 'Edit') {
         this.firmList.forEach((element: any) => {
           if (obj.id === element.id) {
-            this.firebaseCollectionService.updateDocument('CompanyList', obj.id, result.data, 'FirmList');
-            this.getFirmData()
+            this.firebaseCollectionService.updateDocument('CompanyList', obj.id, result.data, 'FirmList').then(() => {
+              this.getFirmData();
+            });
           }
         });
       }
-      if (result.event === 'Delete') {
-        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'FirmList');
-        this.getFirmData()
+      if (result?.event === 'Delete') {
+        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'FirmList').then(() => {
+          this.getFirmData();
+        });
       }
     });
   }

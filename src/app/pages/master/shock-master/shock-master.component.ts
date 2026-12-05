@@ -87,17 +87,19 @@ export class ShockMasterComponent {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.event === 'Add') {
-        this.firebaseCollectionService.addDocument('CompanyList', result.data, 'ShockList');
+        this.firebaseCollectionService.addDocument('CompanyList', result.data, 'ShockList').then(() => {
+          this.getOrderData();
+        });
         const findProduct = this.productList?.find((id:any) => id.id === result?.data?.productId)
         if (findProduct) {
           findProduct.finalShockCount += Number(result?.data?.totalShock) || 0;
           this.firebaseCollectionService.updateDocument('CompanyList', findProduct.id, findProduct, 'ProductList');
         }
-        this.getOrderData();
       }
       if (result?.event === 'Edit') {
-        this.firebaseCollectionService.updateDocument('CompanyList', obj.id, result.data, 'ShockList');
-        this.getOrderData();
+        this.firebaseCollectionService.updateDocument('CompanyList', obj.id, result.data, 'ShockList').then(() => {
+          this.getOrderData();
+        });
         const findProduct = this.productList?.find((id:any) => id.id === result?.data.productId)
         if (findProduct) {
           findProduct.finalShockCount -= Number(obj.totalShock);
@@ -106,8 +108,9 @@ export class ShockMasterComponent {
         }
       }
       if (result?.event === 'Delete') {
-        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'ShockList');
-        this.getOrderData();
+        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'ShockList').then(() => {
+          this.getOrderData();
+        });
         const findProduct = this.productList?.find((id:any) => id.id === result?.data.productId)
         if (findProduct) {
           findProduct.finalShockCount -= Number(result.data.totalShock);
@@ -131,7 +134,8 @@ export class ShockMasterComponent {
 
   changeStatus(status: string, element: any): any {
     element.orderStatus = status;
-    this.firebaseCollectionService.updateDocument('CompanyList', element.id, element, 'OrderList');
-    this.getOrderData();
+    this.firebaseCollectionService.updateDocument('CompanyList', element.id, element, 'OrderList').then(() => {
+      this.getOrderData();
+    });
   }
 }

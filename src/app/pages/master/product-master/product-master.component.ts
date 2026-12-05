@@ -69,17 +69,19 @@ export class ProductMasterComponent {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.event === 'Add') {
-        this.firebaseCollectionService.addDocument('CompanyList', result.data, 'ProductList');
-        this.getOrderData();
+        this.firebaseCollectionService.addDocument('CompanyList', result.data, 'ProductList').then(() => {
+          this.getOrderData();
+        });
       }
       if (result?.event === 'Edit') {
-        this.firebaseCollectionService.updateDocument('CompanyList', obj.id, result.data, 'ProductList');
-        this.getOrderData();
+        this.firebaseCollectionService.updateDocument('CompanyList', obj.id, result.data, 'ProductList').then(() => {
+          this.getOrderData();
+        });
       }
       if (result?.event === 'Delete') {
-        debugger
-        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'ProductList');
-        this.getOrderData();
+        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'ProductList').then(() => {
+          this.getOrderData();
+        });
       }
     });
   }
@@ -90,7 +92,8 @@ export class ProductMasterComponent {
 
   changeStatus(status: string, element: any): any {
     element.orderStatus = status;
-    this.firebaseCollectionService.updateDocument('CompanyList', element.id, element, 'OrderList');
-    this.getOrderData();
+    this.firebaseCollectionService.updateDocument('CompanyList', element.id, element, 'OrderList').then(() => {
+      this.getOrderData();
+    });
   }
 }

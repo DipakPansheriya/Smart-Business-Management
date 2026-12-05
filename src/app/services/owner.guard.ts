@@ -24,8 +24,8 @@ export class OwnerGuard implements CanActivate {
     const doc = await this.firestore.collection('CompanyList').doc(user.uid).get().toPromise();
     const profile: any = doc?.data();
 
-    // Check if the user is the owner (role === 'owner') or other admin flags
-    if (profile && (profile.role === 'owner' || profile.role === 'admin' || profile.isAdmin === true)) {
+    // Check if the user is active and is the owner (role === 'owner') or other admin flags
+    if (profile && profile.isDeleted !== true && (profile.role === 'owner' || profile.role === 'admin' || profile.isAdmin === true)) {
       return true;
     }
 

@@ -55,7 +55,7 @@ export class CustomerProfileComponent implements OnInit {
       const doc = await this.firestore.collection('CompanyList').doc(user.uid).get().toPromise();
       const profile: any = doc?.data();
 
-      if (profile) {
+      if (profile && profile.isDeleted !== true) {
         this.isOwner = profile.role === 'owner' || profile.role === 'admin' || profile.isAdmin === true;
       }
 
@@ -90,7 +90,7 @@ export class CustomerProfileComponent implements OnInit {
 
     // Subscribe to customer's real-time changes
     this.firestore.collection('CompanyList').doc(this.customerId).valueChanges({ idField: 'id' }).subscribe((customerDoc: any) => {
-      if (!customerDoc) {
+      if (!customerDoc || customerDoc.isDeleted === true) {
         this.snackBar.open('Customer not found.', 'Close', { duration: 3000 });
         this.router.navigate(['/master/subscription-management']);
         return;
@@ -122,7 +122,7 @@ export class CustomerProfileComponent implements OnInit {
       )
       .valueChanges({ idField: 'paymentId' })
       .subscribe((payments: any[]) => {
-        this.dataSource.data = payments;
+        this.dataSource.data = payments.filter((p: any) => p.isDeleted !== true);
         this.loading = false;
       }, error => {
         console.error('Error loading payment history:', error);
@@ -191,7 +191,7 @@ export class CustomerProfileComponent implements OnInit {
       await this.firestore
         .collection('subscriptionPayments')
         .doc(payment.paymentId)
-        .delete();
+        .update({ isDeleted: true });
 
       await this.recalculateCustomerStats(this.customerId);
 
@@ -220,6 +220,9 @@ export class CustomerProfileComponent implements OnInit {
 
     paymentsSnapshot.forEach(doc => {
       const data: any = doc.data();
+      if (data?.isDeleted === true) {
+        return;
+      }
       totalAmount += Number(data.paymentAmount) || 0;
 
       const payDate = data.paymentDate;

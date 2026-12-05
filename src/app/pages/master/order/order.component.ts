@@ -58,8 +58,13 @@ export class OrderComponent {
         collectionRef = collectionRef.collection(subCollectionName);
       }
 
+      const payload = {
+        ...documentData,
+        isDeleted: false,
+      };
+
       // Adding the document and returning the DocumentReference
-      const docRef = await collectionRef.add(documentData);
+      const docRef = await collectionRef.add(payload);
 
       const documentId = docRef.id; // Retrieve the document ID
 
