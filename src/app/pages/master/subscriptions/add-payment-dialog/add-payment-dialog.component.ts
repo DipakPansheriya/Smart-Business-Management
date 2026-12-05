@@ -181,7 +181,8 @@ export class AddPaymentDialogComponent implements OnInit {
           notes: values.notes,
           createdBy: this.currentUserEmail,
           createdAt: firebase.firestore.Timestamp.fromDate(now),
-          updatedAt: firebase.firestore.Timestamp.fromDate(now)
+          updatedAt: firebase.firestore.Timestamp.fromDate(now),
+          isDeleted: false
         };
 
         await this.firestore
@@ -239,6 +240,9 @@ export class AddPaymentDialogComponent implements OnInit {
 
     paymentsSnapshot.forEach(doc => {
       const data: any = doc.data();
+      if (data?.isDeleted === true) {
+        return;
+      }
       totalAmount += Number(data.paymentAmount) || 0;
       
       const payDate = data.paymentDate;

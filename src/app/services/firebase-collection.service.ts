@@ -132,7 +132,7 @@ export class FirebaseCollectionService {
 
 
   // Generic method to add a document to any collection
-  async addDocument(collectionName: string, documentData: any, subCollectionName?: string) {
+  async addDocument(collectionName: string, documentData: any, subCollectionName?: string): Promise<string> {
     this.spinnerService.setSpinner(true);
     const companyId: any = localStorage.getItem('uid');
     try {
@@ -142,12 +142,18 @@ export class FirebaseCollectionService {
         collectionRef = collectionRef.collection(subCollectionName);
       }
 
-      await collectionRef.add(documentData);
+      const payload = {
+        ...documentData,
+        isDeleted: false
+      };
+
+      const docRef = await collectionRef.add(payload);
       this.snackBar.open('Document added successfully', 'Close', {
         duration: 3000,
         horizontalPosition: 'right',
         verticalPosition: 'top',
       });
+      return docRef.id;
     } catch (error: any) {
       this.snackBar.open(`Error adding document: ${error.message}`, 'Close', {
         duration: 3000,
@@ -173,7 +179,10 @@ export class FirebaseCollectionService {
         collectionRef = collectionRef.collection(collectionName).doc(documentId);
       }
 
-      await collectionRef.update(documentData);
+      // Preserve existing soft-delete state; never overwrite isDeleted during normal updates
+      const { isDeleted, ...updatePayload } = documentData || {};
+
+      await collectionRef.update(updatePayload);
       this.snackBar.open('Document updated successfully', 'Close', {
         duration: 3000,
         horizontalPosition: 'right',
@@ -191,7 +200,7 @@ export class FirebaseCollectionService {
     }
   }
 
-  // Generic method to delete a document from any collection
+  // Generic method to soft-delete a document from any collection
   async deleteDocument(collectionName: string, documentId: string, subCollectionName?: string) {
     this.spinnerService.setSpinner(true);
     const companyId: any = localStorage.getItem('uid');
@@ -204,7 +213,7 @@ export class FirebaseCollectionService {
         collectionRef = collectionRef.collection(collectionName).doc(documentId);
       }
 
-      await collectionRef.delete();
+      await collectionRef.update({ isDeleted: true });
       this.snackBar.open('Document deleted successfully', 'Close', {
         duration: 3000,
         horizontalPosition: 'right',
@@ -222,7 +231,44 @@ export class FirebaseCollectionService {
     }
   }
 
-  // Generic method to get all documents from any collection
+  // Generic method to get a single active (non-deleted) document by ID
+  async getDocumentById(collectionName: string, documentId: string, subCollectionName?: string) {
+    this.spinnerService.setSpinner(true);
+    const companyId: any = localStorage.getItem('uid');
+    try {
+      let docRef: any = this.firestore.collection(collectionName).doc(companyId);
+
+      if (subCollectionName) {
+        docRef = docRef.collection(subCollectionName).doc(documentId);
+      } else {
+        docRef = this.firestore.collection(collectionName).doc(documentId);
+      }
+
+      const docSnapshot = await docRef.get().toPromise();
+      if (!docSnapshot || !docSnapshot.exists) {
+        return null;
+      }
+
+      const data = docSnapshot.data();
+      // Treat missing isDeleted as false for backward compatibility
+      if (data?.isDeleted === true) {
+        return null;
+      }
+
+      return { id: docSnapshot.id, ...data };
+    } catch (error: any) {
+      this.snackBar.open(`Error fetching document: ${error.message}`, 'Close', {
+        duration: 3000,
+        horizontalPosition: 'right',
+        verticalPosition: 'top',
+      });
+      throw error;
+    } finally {
+      this.spinnerService.setSpinner(false);
+    }
+  }
+
+  // Generic method to get all active (non-deleted) documents from any collection
   async getDocuments(collectionName: string, subCollectionName?: string) {
     this.spinnerService.setSpinner(true);
     const companyId: any = localStorage.getItem('uid');
@@ -237,7 +283,11 @@ export class FirebaseCollectionService {
       const documents: any[] = [];
 
       snapshot?.forEach((doc: any) => {
-        documents.push({ id: doc.id, ...doc.data() });
+        const data = doc.data();
+        // Exclude soft-deleted records while treating missing isDeleted as active (false)
+        if (data?.isDeleted !== true) {
+          documents.push({ id: doc.id, ...data });
+        }
       });
 
       return documents;

@@ -90,20 +90,23 @@ export class PartyMasterComponent implements AfterViewInit {
 
     dialogRef.afterClosed().subscribe((result) => {
       if (result?.event === 'Add') {
-        this.firebaseCollectionService.addDocument('CompanyList', result.data, 'PartyList');
-        this.getPartyData()
+        this.firebaseCollectionService.addDocument('CompanyList', result.data, 'PartyList').then(() => {
+          this.getPartyData();
+        });
       }
       if (result?.event === 'Edit') {
         this.partyList.forEach((element: any) => {
           if (obj.id === element.id) {
-            this.firebaseCollectionService.updateDocument('CompanyList', obj.id, result.data, 'PartyList');
-            this.getPartyData()
+            this.firebaseCollectionService.updateDocument('CompanyList', obj.id, result.data, 'PartyList').then(() => {
+              this.getPartyData();
+            });
           }
         });
       }
       if (result?.event === 'Delete') {
-        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'PartyList');
-        this.getPartyData()
+        this.firebaseCollectionService.deleteDocument('CompanyList', obj.id, 'PartyList').then(() => {
+          this.getPartyData();
+        });
       }
     });
   }

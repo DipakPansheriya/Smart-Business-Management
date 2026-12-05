@@ -71,16 +71,6 @@ import { Router } from '@angular/router';
             </div>
           </mat-radio-button>
 
-          <mat-radio-button value="Mixed" class="type-radio-btn mixed-radio" [disabled]="data?.gstCount === 0 || data?.nonGstCount === 0">
-            <div class="radio-content">
-              <div class="radio-title">
-                <i-tabler name="layers-intersect" class="icon-16 m-r-6"></i-tabler>
-                Mixed Invoice
-              </div>
-              <div class="radio-sub">Include all chalans. GST products &amp; Non-GST products shown in separate sections.</div>
-            </div>
-          </mat-radio-button>
-
           <mat-radio-button value="All Chalans" class="type-radio-btn all-radio" [disabled]="(data?.gstCount + data?.nonGstCount) === 0">
             <div class="radio-content">
               <div class="radio-title">
@@ -889,7 +879,7 @@ export class InvoiceComponent implements OnInit {
     } catch (e) {
       console.warn('Failed to load logo image:', e);
     }
-    
+
     try {
       qrImg = await this.loadImage('assets/images/Qr-code.jpg');
     } catch (e) {
@@ -1500,15 +1490,15 @@ export class InvoiceComponent implements OnInit {
       const boxRightX = 105; // Bank Details box starts at 10 and has width 95
       const padding = 2; // Padding from top/bottom/right borders
       const maxQrSize = topRowHeight - (padding * 2); // Dynamically scale to fit box height
-      
+
       let qrWidth = maxQrSize;
       let qrHeight = maxQrSize;
-      
+
       // Proportionally scale if the image is an HTMLImageElement (Approach 1)
       if (typeof qrImg !== 'string' && qrImg.width) {
         qrWidth = (qrImg.width / qrImg.height) * qrHeight;
       }
-      
+
       // Maximum safe width to avoid overlapping IFSC/Branch text (approx X=80)
       if (qrWidth > 35) {
         qrWidth = 35;

@@ -38,7 +38,7 @@ export class AuthService {
         userData = updatedDoc?.data();
       }
 
-      if (userData?.isDisabled) {
+      if (userData?.isDisabled || userData?.isDeleted === true) {
         this.snackBar.open('This account is not active!!', 'Close', {
           duration: 3000,
           horizontalPosition: 'right',
@@ -72,7 +72,7 @@ export class AuthService {
           localStorage.setItem('uid', result.user._delegate.uid);
           localStorage.setItem('userEmail', result.user._delegate.email);
           this.router.navigate(['/authentication/subscription-expired']);
-          
+
           this.snackBar.open(`Your subscription expired on ${formattedDate}. Please renew to continue.`, 'Close', {
             duration: 5000,
             horizontalPosition: 'right',
@@ -85,13 +85,13 @@ export class AuthService {
       localStorage.setItem('authToken', result.user._delegate.accessToken);
       localStorage.setItem('uid', result.user._delegate.uid);
       localStorage.setItem('userEmail', result.user._delegate.email);
-      
+
       if (isOwner) {
         this.router.navigate(['/master/subscription-management']);
       } else {
         this.router.navigate(['/master/product']);
       }
-      
+
       this.snackBar.open('Login successful', 'Close', {
         duration: 3000,
         horizontalPosition: 'right',
@@ -118,7 +118,6 @@ export class AuthService {
 
       const emailLower = (signUpData.email || '').toLowerCase().trim();
       const isOwnerEmail = emailLower === 'dkpasneriya61@gmail.com' || emailLower === 'dkpanseriya61@gmail.com' || emailLower.endsWith('@owner.com') || emailLower.endsWith('@admin.com');
-      debugger
       const assignedRole = isOwnerEmail ? 'owner' : 'user';
       const isDisabledState = isOwnerEmail ? false : true;
 
@@ -138,7 +137,8 @@ export class AuthService {
         planDurationMonths: isOwnerEmail ? 1200 : 0,
         monthlyCharge: isOwnerEmail ? 0 : 500,
         totalPaymentsReceived: 0,
-        lastPaymentDate: null
+        lastPaymentDate: null,
+        isDeleted: false
       });
 
       this.snackBar.open(`Account created: ${result.user._delegate.email}`, 'Close', {

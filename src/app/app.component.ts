@@ -31,7 +31,7 @@ export class AppComponent {
         const uid: any = localStorage.getItem('uid')
         if (uid) {
           this.firestore.collection('CompanyList').doc(uid).valueChanges().subscribe((data: any) => {
-            if (data && data.isDisabled) {
+            if (data && (data.isDisabled || data.isDeleted === true)) {
               this.router.navigate(['/authentication/side-login'])
             }
           });

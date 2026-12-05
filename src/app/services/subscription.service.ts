@@ -50,7 +50,7 @@ export class SubscriptionService {
 
         // Subscribe to real-time changes
         this.firestore.collection('CompanyList').doc(uid).valueChanges().subscribe((profile: any) => {
-          if (profile) {
+          if (profile && profile.isDeleted !== true) {
             // Check if subscription fields are missing, and if so, auto-initialize default trial plan (backward compatibility)
             if (!profile.subscriptionStatus) {
               this.initializeDefaultSubscription(uid, profile);
@@ -70,6 +70,9 @@ export class SubscriptionService {
                 this.validateSubscriptionState(uid, currentProfile);
               }
             });
+          } else if (profile && profile.isDeleted === true) {
+            this.subscriptionData$.next(null);
+            this.warningMessage$.next('');
           }
         });
       } else {
@@ -179,7 +182,7 @@ export class SubscriptionService {
       profile = doc?.data();
     }
 
-    if (!profile) return false;
+    if (!profile || profile.isDeleted === true) return false;
 
     // Check role bypass
     if (profile.role === 'owner' || profile.role === 'admin' || profile.isAdmin === true) {
