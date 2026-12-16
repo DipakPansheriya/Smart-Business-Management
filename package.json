@@ -35,6 +35,7 @@
     "ngx-pagination": "^6.0.1",
     "ngx-permissions": "^13.0.1",
     "ngx-scrollbar": "^11.0.0",
+    "pdfjs-dist": "^3.11.174",
     "rxjs": "~7.5.0",
     "sass": "^1.57.1",
     "to-words": "^4.1.0",

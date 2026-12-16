@@ -20,10 +20,11 @@ export class AppComponent {
     this.router.events
     .pipe(filter(event => event instanceof NavigationEnd))
     .subscribe((event: any) => {
-        const pathSegments = event.url.split('/');
-        const isAuthRoute = pathSegments[1] === 'authentication';
+        const cleanUrl = (event.urlAfterRedirects || event.url || '').split('?')[0].split('#')[0];
+        const pathSegments = cleanUrl.split('/');
+        const isPublicRoute = pathSegments[1] === 'authentication' || pathSegments[1] === 'pdf';
 
-        if (!localStorage.getItem('uid') && !isAuthRoute) {
+        if (!localStorage.getItem('uid') && !isPublicRoute) {
           this.router.navigate(['/authentication/side-login'])
           return;
         }       
