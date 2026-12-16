@@ -29,6 +29,13 @@ const routes: Routes = [
           import('./pages/authentication/authentication.module').then(
             (m) => m.AuthenticationModule
           ),
+      },
+      {
+        path: 'pdf',
+        loadChildren: () =>
+          import('./pages/public-pdf/public-pdf.module').then(
+            (m) => m.PublicPdfModule
+          ),
       }
     ],
   },
